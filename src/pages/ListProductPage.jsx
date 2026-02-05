@@ -9,6 +9,28 @@ export default function ListProductPage() {
   // create state to handle data
   const [product, setProductById] = useState({});
   
+  // Normalize image URL from API response
+  const normalizeImageUrl = (imageUrl) => {
+    if (!imageUrl) return 'https://img.freepik.com/free-vector/illustration-gallery-icon_53876-27002.jpg';
+    
+    // Remove quotes if they exist (API sometimes returns quoted URLs)
+    let url = String(imageUrl).replace(/^["']|["']$/g, '');
+    
+    // Ensure it's a valid HTTP(S) URL
+    if (!url.startsWith('http')) {
+      return 'https://img.freepik.com/free-vector/illustration-gallery-icon_53876-27002.jpg';
+    }
+    return url;
+  };
+
+  // Get image from product
+  const getProductImage = () => {
+    if (product?.images && product.images.length > 0) {
+      return normalizeImageUrl(product.images[0]);
+    }
+    return 'https://img.freepik.com/free-vector/illustration-gallery-icon_53876-27002.jpg';
+  };
+  
   useEffect(()=>{
       // create function to perform fetching single data of product
       async function fetchSingleProduct(){
@@ -18,10 +40,7 @@ export default function ListProductPage() {
           setProductById(singleProduct);
       }
       fetchSingleProduct();
-  },[])
-
-  // var imageProduct = product?.images[0] ? product?.images[0]: 'https://img.freepik.com/free-vector/illustration-gallery-icon_53876-27002.jpg';
-
+  },[proId])
 
   return (
     <div>
@@ -32,8 +51,7 @@ export default function ListProductPage() {
           slug={product?.slug || ''}
           title={product?.title || ''}
           description={product?.description || ''}
-          // image={imageProduct}
-          image={"https://img.freepik.com/free-vector/illustration-gallery-icon_53876-27002.jpg"}
+          image={getProductImage()}
           price={product?.price || ''}
         />
      
